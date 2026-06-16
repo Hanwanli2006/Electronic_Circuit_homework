@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCB工程设计报告 — 基于 555 定时器声控路灯系统</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a2332;
+    line-height: 1.8;
+    padding: 40px 20px;
+  }
+
+  /* ===== Container ===== */
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+    padding: 60px 64px;
+  }
+  @media (max-width: 768px) {
+    .container { padding: 32px 20px; }
+  }
+
+  /* ===== Typography ===== */
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0b1d2e;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #2563eb;
+  }
+  h1 + p {
+    color: #5b6b7e;
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1a3a5c;
+    margin-top: 44px;
+    margin-bottom: 16px;
+    padding-left: 14px;
+    border-left: 4px solid #2563eb;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1f3a57;
+    margin-top: 28px;
+    margin-bottom: 12px;
+  }
+
+  p { margin-bottom: 14px; text-align: justify; }
+
+  /* ===== Project Info Table ===== */
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0 32px;
+    font-size: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+  }
+  .info-table th {
+    background: #f1f5f9;
+    color: #1e3a5f;
+    font-weight: 600;
+    text-align: right;
+    width: 22%;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .info-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fafcff;
+  }
+  .info-table tr:last-child th,
+  .info-table tr:last-child td { border-bottom: none; }
+
+  /* ===== Content Tables ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 24px;
+    font-size: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+  }
+  table thead th {
+    background: #1e3a5f;
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+  table tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eef2f6;
+    background: #fff;
+  }
+  table tbody tr:hover td { background: #f8fafd; }
+  table tbody tr:last-child td { border-bottom: none; }
+
+  /* ===== Images ===== */
+  figure {
+    margin: 24px 0 28px;
+    text-align: center;
+  }
+  figure img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e8ecf0;
+    transition: box-shadow 0.25s;
+  }
+  figure img:hover { box-shadow: 0 6px 32px rgba(37, 99, 235, 0.15); }
+  figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #6b7b8e;
+    font-style: italic;
+  }
+
+  /* ===== Section Dividers ===== */
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #d0d8e0, transparent);
+    margin: 48px 0;
+  }
+
+  /* ===== Lists ===== */
+  ul, ol {
+    margin: 10px 0 18px;
+    padding-left: 24px;
+  }
+  li { margin-bottom: 6px; }
+  ul li::marker { color: #2563eb; }
+
+  /* ===== Strong / Em ===== */
+  strong { color: #0b2d4a; font-weight: 600; }
+  em { color: #3b6b9e; }
+
+  /* ===== Inline Code ===== */
+  code, kbd {
+    font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace;
+    background: #f1f5f9;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #c0262e;
+  }
+  kbd {
+    background: #e8ecf0;
+    color: #1a2332;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+  }
+
+  /* ===== Blockquote ===== */
+  blockquote {
+    margin: 18px 0;
+    padding: 14px 20px;
+    background: #f8fafd;
+    border-left: 4px solid #2563eb;
+    border-radius: 0 8px 8px 0;
+    color: #2c3e50;
+    font-size: 14px;
+  }
+
+  /* ===== TOC ===== */
+  .toc {
+    background: #f8fafd;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 28px 0 36px;
+  }
+  .toc p { font-weight: 600; color: #1e3a5f; font-size: 14px; margin-bottom: 10px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 32px; }
+  .toc ul li {
+    margin-bottom: 4px;
+    font-size: 13px;
+    break-inside: avoid;
+  }
+  .toc ul li::marker { color: inherit; }
+  .toc ul li a {
+    color: #2563eb;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .toc ul li a:hover { color: #1e40af; text-decoration: underline; }
+  @media (max-width: 600px) { .toc ul { columns: 1; } }
+
+  /* ===== Tags / Badge ===== */
+  .badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ===== Failure / Warning Box ===== */
+  .callout {
+    margin: 18px 0;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .callout-icon { font-size: 18px; line-height: 1.6; flex-shrink: 0; }
+  .callout-warn {
+    background: #fef3c7;
+    border: 1px solid #fbbf24;
+    color: #78350f;
+  }
+  .callout-info {
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    color: #0c4a6e;
+  }
+
+  /* ===== Key / Value Grid ===== */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 0;
+    margin: 16px 0 22px;
+    background: #f8fafd;
+    border-radius: 10px;
+    border: 1px solid #eef2f6;
+    overflow: hidden;
+  }
+  .kv-grid .k {
+    padding: 10px 16px;
+    font-weight: 600;
+    color: #1e3a5f;
+    background: #f1f5f9;
+    font-size: 13px;
+    border-right: 1px solid #e2e8f0;
+  }
+  .kv-grid .v {
+    padding: 10px 16px;
+    color: #2c3e50;
+    font-size: 13px;
+  }
+
+  /* ===== Step List ===== */
+  .step-list {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 20px;
+  }
+  .step-list li {
+    counter-increment: step;
+    padding: 8px 0 8px 40px;
+    position: relative;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .step-list li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== Footer ===== */
+  .doc-footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 2px solid #e2e8f0;
+    text-align: center;
+    font-size: 13px;
+    color: #8a9aa8;
+    letter-spacing: 0.04em;
+  }
+
+  /* ===== Print ===== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; padding: 40px; }
+    h2 { page-break-after: avoid; }
+    figure { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>PCB 工程设计报告</h1>
+<p>基于 555 定时器声控路灯系统的 PCB 实现 &nbsp;·&nbsp; <span class="badge">工程修订版 V2.0</span></p>
+
+<table class="info-table">
+  <tr><th>设计题目</th><td>基于 555 定时器的声控路灯系统 — PCB 实现</td></tr>
+  <tr><th>文档版本</th><td>V2.0（工程修订版）</td></tr>
+  <tr><th>基础方案</th><td>电子电路仿真实验第二版工程设计报告 V1.0</td></tr>
+  <tr><th>设计工具</th><td>Multisim（电路仿真）→ 嘉立创 EDA（PCB 设计）</td></tr>
+  <tr><th>编制日期</th><td>2026 年 6 月 14 日</td></tr>
+  <tr><th>文档状态</th><td>定稿</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<!-- 目录 -->
+<div class="toc">
+<p>目录</p>
+<ul>
+  <li><a href="#sec1">1. 设计摘要</a></li>
+  <li><a href="#sec2">2. 原理图导入与转换实现</a></li>
+  <li><a href="#sec3">3. 元器件封装工程实现</a></li>
+  <li><a href="#sec4">4. PCB 布局与布线实现</a></li>
+  <li><a href="#sec5">5. 设计验证与质量保证</a></li>
+  <li><a href="#sec6">6. 制造输出与下单</a></li>
+  <li><a href="#sec7">7. 总结与工程反思</a></li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sec1">1. 设计摘要</h2>
+<p>本文档详细阐述了将第二版电子电路仿真实验中的 555 定时器声控路灯系统原理图，通过嘉立创 EDA 平台转化为可制造 PCB 的完整工程过程。内容涵盖原理图跨平台导入策略（含 SPICE 网表导入失败的经验记录）、元器件封装工程（含 555 定时器自定义封装从数据手册到绘制的完整流程）、PCB 布局布线实现方法、DRC 验证以及制造文件输出。本文档旨在为同类从仿真到 PCB 落地的工程转换提供参考。</p>
+<blockquote><strong>关键词：</strong> PCB 设计；嘉立创 EDA；555 定时器封装；布局布线；设计规则检查；工程转换</blockquote>
+
+<!-- ============================================================ -->
+<h2 id="sec2">2. 原理图导入与转换实现</h2>
+
+<h3>2.1 方案选型：EDA 网表导入 vs 手工重建</h3>
+<p>将 Multisim 仿真电路迁移至嘉立创 EDA 进行 PCB 设计，存在以下两条技术路径：</p>
+
+<table>
+  <thead><tr><th>方案</th><th>方法</th><th>可行性评估</th></tr></thead>
+  <tbody>
+    <tr><td><strong>网表导入法</strong></td><td>从 Multisim 导出 SPICE 网表，通过嘉立创 EDA 导入功能解析</td><td>不可行：嘉立创 EDA 当前版本未提供 SPICE 网表导入接口</td></tr>
+    <tr><td><strong>手工重建法</strong></td><td>依据原原理图，在嘉立创 EDA 中逐元件重建电路拓扑</td><td>可行，且可同步完成元件选型与封装指定</td></tr>
+  </tbody>
+</table>
+
+<p><strong>工程决策：</strong> 优先尝试网表导入法以提升效率；导入失败后，回退至手工重建法。</p>
+
+<h3>2.2 SPICE 网表导入尝试（失败）</h3>
+<p>首先尝试了从 Multisim 导出 SPICE 网表进行跨平台迁移，具体操作如下：</p>
+<ol>
+  <li>在 Multisim 中打开第二版的原理图，选择导出功能</li>
+  <li>依次生成 <code>.net</code> 文件（SPICE 网表格式）</li>
+  <li>生成 <code>.cir</code> 文件（电路描述格式）</li>
+  <li>生成 SPICE Netlist 文件</li>
+  <li>在嘉立创 EDA 中寻找导入功能，尝试分别导入上述三种格式</li>
+</ol>
+
+<div class="callout callout-warn">
+  <span class="callout-icon">⚠️</span>
+  <span><strong>实验结果：</strong> 嘉立创 EDA 的导入菜单中未找到对 SPICE 网表的解析入口，三种格式均无法识别。确认嘉立创 EDA 当前版本不支持直接导入 SPICE 网表，转而采用手工重建方案。</span>
+</div>
+
+<h3>2.3 手工重建实现过程</h3>
+<p>采用最原始的手绘制图方法，在嘉立创 EDA 中逐元件绘制第二版的电路原理图。关键实现步骤：</p>
+<ol>
+  <li><strong>元件放置</strong>：在嘉立创 EDA 元件库中检索 555 定时器、CD4017、电阻、电容、二极管、驻极体话筒等元件符号，逐个放置到原理图工作区</li>
+  <li><strong>导线连接</strong>：按照原 Multisim 原理图，逐条导线完成各元件引脚之间的电气连接</li>
+  <li><strong>网络标签标注</strong>：对于跨区域的连接点（如 V<sub>CC</sub>、GND、控制信号线），使用网络标签代替长距离走线，提升原理图可读性</li>
+  <li><strong>ERC 检查</strong>：全部连接完成后，运行电气规则检查（ERC），确认无连接错误</li>
+</ol>
+
+<figure>
+  <img src="./原理图.png" alt="嘉立创电路原理图">
+  <figcaption>图 2-1：在嘉立创 EDA 中重建的原理图</figcaption>
+</figure>
+
+<h3>2.4 关键问题与解决</h3>
+<table>
+  <thead><tr><th>问题描述</th><th>根因分析</th><th>解决方案</th></tr></thead>
+  <tbody>
+    <tr><td>555 定时器的 V<sub>CC</sub> 和 GND 引脚在首次布线时被忽略</td><td>嘉立创 EDA 中部分元件的隐藏电源引脚默认不显示，初次使用者易遗漏</td><td>在元件属性中展开隐藏引脚，完成电源网络连接后再进行 PCB 转换</td></tr>
+    <tr><td>网络标签连接耗时较长</td><td>555 定时器外围元件较多（充电电阻、放电电阻、定时电容等），走线交叉需通过标签进行网络关联</td><td>对功能子模块（充放电回路、控制端、输出端）分组逐块连接</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="sec3">3. 元器件封装工程实现</h2>
+
+<h3>3.1 封装缺失检测与 DRC 校验</h3>
+<p>原理图绘制完成后，运行设计规则检查（DRC）。系统报告以下封装缺失项：</p>
+<ul>
+  <li><strong>二极管</strong>：所选符号模型（通用二极管符号）未关联具体的 PCB 封装 → 将有封装可用的二极管型号替换掉无封装的通用符号</li>
+  <li><strong>555 定时器</strong>：所选 555 符号模型未关联 PCB 封装 → 嘉立创 EDA 内置库中无适配的封装，需自行创建</li>
+</ul>
+
+<h3>3.2 555 定时器封装设计实现</h3>
+<p>在嘉立创 EDA 中未匹配到 555 定时器的现成封装，决定参照数据手册自行绘制。具体实现过程如下：</p>
+
+<p><strong>第一步：学习封装绘制方法</strong></p>
+<p>作为一个 PCB 设计的新手，我参考了 B 站 up 主 "expert电子实验室" 的封装绘制教程视频。视频中详细演示了在嘉立创 EDA 中创建自定义封装的完整流程，包括焊盘放置、尺寸设置、丝印绘制等关键操作。</p>
+
+<p><strong>第二步：获取数据手册</strong></p>
+<p>在立创商城中搜索 "555 定时器"，下载对应的数据手册（datasheet），其中包含了详细的封装尺寸信息。最初尝试直接从数据手册的文件中提取封装数据并导入嘉立创 EDA，但导入功能不支持此操作，失败后改为人工读取尺寸参数。</p>
+
+<figure>
+  <img src="./数据手册.png" alt="555定时器数据手册封装尺寸页">
+  <figcaption>图 3-1：555 定时器数据手册封装尺寸页</figcaption>
+</figure>
+
+<p><strong>第三步：新建封装文件</strong></p>
+<p>在嘉立创 EDA 的封装编辑器中创建新封装，命名为 "DIP-8-555"，具体绘制操作如下：</p>
+<ol>
+  <li><strong>放置焊盘</strong>：在坐标原点放置第一个焊盘（定位基准），焊盘设置为长圆形（椭圆形），宽高尺寸略大于引脚实际宽度，确保焊接兼容性</li>
+  <li><strong>排列焊盘</strong>：DIP-8 封装共 8 个引脚，左右各 4 个。焊盘之间的间距按照数据手册的标称值设定，但两侧间距比手册值略大，留出制造余量</li>
+  <li><strong>绘制顶层丝印</strong>：用黄色矩形线条绘制芯片轮廓，在左下角（对应第一引脚位置）加一个小圆形标记，用于 PCB 装配时识别方向</li>
+</ol>
+
+<div class="kv-grid">
+  <span class="k">引脚间距</span><span class="v">依据数据手册标称值 + 0.1mm 制造余量</span>
+  <span class="k">焊盘类型</span><span class="v">长圆形焊盘，适配 DIP 封装插装需求</span>
+  <span class="k">焊盘尺寸</span><span class="v">宽/高大于引脚宽度，两侧间距略大于手册值</span>
+  <span class="k">顶层丝印</span><span class="v">黄色矩形轮廓 + 第一引脚圆形标记</span>
+  <span class="k">参考点</span><span class="v">坐标原点设为焊盘 1 中心</span>
+</div>
+
+<figure>
+  <img src="./555定时器封装.png" alt="555定时器封装效果图">
+  <figcaption>图 3-2：555 定时器自定义封装效果</figcaption>
+</figure>
+
+<h3>3.3 封装关联与验证</h3>
+<p>封装绘制完成后，需要将原理图中的 555 符号与这个新建的封装文件关联起来。</p>
+
+<p><strong>关联操作：</strong> 在原理图中右键点击 555 定时器符号 → 选择属性 → 在封装管理器中找到并选择刚创建的 "DIP-8-555" 封装。</p>
+
+<div class="callout callout-warn">
+  <span class="callout-icon">⚠️</span>
+  <span><strong>关联失败问题：</strong> 在封装编辑器中右键执行关联操作时，系统反复弹出"关联失败"提示，尝试多次均未成功。具体原因当时没有完全查明，猜测是封装编辑器中关联操作的触发条件与原理图编辑器不同。</span>
+</div>
+
+<p><strong>解决方案：</strong> 回到原理图编辑器中，在元件属性面板的封装选择界面完成了关联，操作成功。经验是：封装关联应当在原理图编辑器中完成，而非封装编辑器。</p>
+
+<figure>
+  <img src="./封装的证明.png" alt="封装关联配置界面">
+  <figcaption>图 3-3：原理图符号与 PCB 封装关联配置界面</figcaption>
+</figure>
+
+<p><strong>最终校验：</strong> 再次运行 DRC，封装相关错误全部消除。</p>
+
+<!-- ============================================================ -->
+<h2 id="sec4">4. PCB 布局与布线实现</h2>
+
+<h3>4.1 板框定义与物理约束</h3>
+<p>参考 B 站 up 主 "expert电子实验室" 的做法，首先进行板框（Board Outline）的绘制与设定：</p>
+<ol>
+  <li><strong>绘制板框层</strong>：切换到板框层（Board Outline Layer），绘制一个矩形作为 PCB 的外形</li>
+  <li><strong>定位到原点</strong>：将板框左下角设定为坐标原点，便于后续 CAM 文件导出</li>
+  <li><strong>改形状为圆角矩形</strong>：将直角矩形修改为圆角矩形，避免尖角应力集中</li>
+  <li><strong>加设 4 个定位孔</strong>：在板框四角放置非金属化定位孔，孔径 3.2mm</li>
+  <li><strong>锁定板框</strong>：板框绘制完成后将其锁定，防止误拖动</li>
+  <li><strong>检查 3D 图</strong>：切换到 3D 预览模式，确认板框外形与定位孔位置无误</li>
+</ol>
+
+<h3>4.2 布局实现过程</h3>
+
+<p><strong>第一步：模块分区布局</strong></p>
+<p>使用快捷键 <kbd>Shift</kbd> + <kbd>Ctrl</kbd> + <kbd>X</kbd> 在原理图中框选一个功能区域，嘉立创 EDA 会自动将该区域的元件高亮并定位到 PCB 工作区。通过这种方式，将电路分为以下几个功能块逐个布局到 PCB 板上：</p>
+<ul>
+  <li>电源模块（供电入口、滤波电容）</li>
+  <li>控制模块（555 定时器及其外围充放电元件）</li>
+  <li>计数与显示模块（CD4017 + LED 灯组）</li>
+  <li>信号采集模块（驻极体话筒、放大电路）</li>
+</ul>
+
+<p><strong>第二步：排版调整</strong></p>
+<p>各模块放置到 PCB 板上的位置排列主要依据以下原则：</p>
+<ul>
+  <li><strong>电源走线便利性</strong>：电源入口到各模块的供电路径尽量短</li>
+  <li><strong>连接方便程度</strong>：模块之间有大量互联线的，应相邻放置</li>
+  <li><strong>信号流向</strong>：信号采集 → 逻辑控制 → 驱动输出，按顺序排列</li>
+</ul>
+
+<p><strong>第三步：布局迭代</strong></p>
+<p>第一版布局完成后，发现 LED 灯组与 CD4017 芯片之间的距离过近，导致走线通道严重不足：</p>
+
+<figure>
+  <img src="./第一版失败案例.png" alt="第一版布局失败">
+  <figcaption>图 4-1：第一版布局——因 LED 灯组与芯片间距过密导致布线严重拥塞</figcaption>
+</figure>
+
+<div class="callout callout-info">
+  <span class="callout-icon">💡</span>
+  <span><strong>优化措施：</strong> 调整 LED 灯组的排列间距，改变部分 LED 的位置朝向，增加芯片周边的走线通道宽度，重新排版后得到优化布局。</span>
+</div>
+
+<h3>4.3 布线实现过程</h3>
+<p>布线采用分层策略：</p>
+<ol>
+  <li><strong>模块内布线</strong>：在每个功能分区内部先完成元件间的连接。例如，555 定时器的充放电电阻和定时电容就近连接，CD4017 与 LED 的限流电阻一一对应连接</li>
+  <li><strong>模块间布线</strong>：模块内部布线完成后，再从各模块边缘引出信号线，完成模块之间的互联</li>
+  <li><strong>布线效果</strong>：优化后的布局使布线通道充裕，信号路径清晰</li>
+</ol>
+
+<p><strong>最终布线成果：</strong></p>
+
+<figure>
+  <img src="./pcb板.png" alt="完成布线后的PCB设计">
+  <figcaption>图 4-2：完成布线后的 PCB 设计</figcaption>
+</figure>
+
+<figure>
+  <img src="./pcb图.png" alt="PCB布局与布线细节">
+  <figcaption>图 4-3：PCB 布局与布线细节</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="sec5">5. 设计验证与质量保证</h2>
+<table>
+  <thead><tr><th>检查项目</th><th>检查内容</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td><strong>DRC</strong>（设计规则检查）</td><td>间距规则、线宽规则、焊盘与过孔规则</td><td>✅ 全部通过</td></tr>
+    <tr><td><strong>网络连接完整性</strong></td><td>开路 / 短路检查</td><td>✅ 网络连通性完整</td></tr>
+    <tr><td><strong>3D 预览</strong></td><td>元件高度冲突、装配干涉检查</td><td>✅ 无机械干涉</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="sec6">6. 制造输出与下单</h2>
+<ol>
+  <li><strong>Gerber 文件生成</strong>：在嘉立创 EDA 中导出标准 Gerber RS-274X 格式光绘文件</li>
+  <li><strong>钻孔文件</strong>：生成 Excellon 格式 NC Drill 钻孔文件</li>
+  <li><strong>BOM 导出</strong>：生成物料清单，包含元件型号、封装、数量</li>
+  <li><strong>在线下单</strong>：通过嘉立创 EDA 内置下单功能上传生产文件</li>
+</ol>
+
+<div class="kv-grid">
+  <span class="k">板层数</span><span class="v">2 层（双面板）</span>
+  <span class="k">板材</span><span class="v">FR-4</span>
+  <span class="k">板厚</span><span class="v">1.6mm</span>
+  <span class="k">铜厚</span><span class="v">1 oz</span>
+  <span class="k">阻焊颜色</span><span class="v">绿色</span>
+  <span class="k">表面处理</span><span class="v">HASL（热风整平）</span>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sec7">7. 总结与工程反思</h2>
+<p>本工程完成了从 Multisim 仿真电路到嘉立创 EDA PCB 设计的完整转换，实现了 555 定时器声控路灯系统的 PCB 落地。关键收获如下：</p>
+<ol>
+  <li><strong>跨平台工程转换</strong>：验证了 SPICE 网表导入（.net / .cir / SPICE Netlist）在嘉立创 EDA 中不可行的边界，确立了手工重建作为迁移策略</li>
+  <li><strong>自定义封装实践</strong>：从 B 站教程学习 → 立创商城下载数据手册 → 参数提取 → 焊盘放置 → 丝印绘制 → 关联验证，形成了完整的自定义封装工作流</li>
+  <li><strong>布局布线迭代</strong>：通过快捷键 <kbd>Shift</kbd> + <kbd>Ctrl</kbd> + <kbd>X</kbd> 分模块布局、第一版失败后的间距优化、先模块内后模块间的分层布线，验证了 PCB 布局布线的有效方法</li>
+  <li><strong>质量闭环</strong>：DRC + 3D 预览 + 网络完整性检查构成完整的设计质量保障体系</li>
+</ol>
+
+<p><strong>后续优化方向：</strong></p>
+<ul>
+  <li>引入差分信号布线约束，优化时钟信号质量</li>
+  <li>增加 PCB 板上测试点（Test Point），便于调试与故障定位</li>
+  <li>在布局阶段引入热仿真分析，优化大功率元件的散热路径</li>
+</ul>
+
+<hr>
+
+<div class="doc-footer">
+  文档结束 &nbsp;·&nbsp; 电子电路仿真实验（第三版）PCB 工程设计报告 &nbsp;·&nbsp; V2.0
+</div>
+
+</div>
+</body>
+</html>
